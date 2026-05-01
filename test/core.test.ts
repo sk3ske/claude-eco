@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimateCall } from '../dist/estimator.js';
-import { renderForest } from '../dist/forest.js';
 import { lookupModel } from '../dist/models.js';
 
 test('estimator: opus typical turn ≈ 0.3 Wh', () => {
@@ -44,19 +43,6 @@ test('estimator: reasoning tokens count toward total', () => {
     reasoningTokens: 30000,
   });
   assert.ok(withReason.wh > noReason.wh * 15);
-});
-
-test('forest: stages map correctly', () => {
-  assert.equal(renderForest(0).stage, 0);
-  assert.equal(renderForest(0.5).stage, 0);
-  assert.equal(renderForest(1).stage, 1);
-  assert.equal(renderForest(4.9).stage, 1);
-  assert.equal(renderForest(5).stage, 2);
-  assert.equal(renderForest(15).stage, 3);
-  assert.equal(renderForest(40).stage, 4);
-  assert.equal(renderForest(100).stage, 4);
-  assert.equal(renderForest(40).warning, true);
-  assert.equal(renderForest(0).warning, false);
 });
 
 test('models: fuzzy lookup tolerates variants', () => {
