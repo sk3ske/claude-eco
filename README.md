@@ -1,22 +1,23 @@
-# 🌳 claude-eco
+# 🔋 claude-eco
 
-> Watch your forest die as you burn through tokens.
+> Real-world environmental cost of every Claude Code session, rendered as honest arithmetic.
 
-An environmental-impact statusline for [Claude Code](https://www.anthropic.com/claude-code). Every turn, it tallies the energy, water, and carbon your session has used — and renders it as a slowly dying forest at the bottom of your terminal.
+A statusline plugin for [Claude Code](https://www.anthropic.com/claude-code). After every turn, it tallies the energy, water, and carbon your session has used — and converts each one into a visceral real-world equivalent that scales with the session.
 
 ```
-🌳🌳🌳🌳🌳  0.20 Wh · 0.30 mL · 0.04 g  │ opus-4.7      ← fresh session
-🌳🌳🌳🌿🌿  1.53 Wh · 2.30 mL · 0.31 g  │ opus-4.7      ← few turns in
-🌳🌿🥀🥀🌿  10.7 Wh · 16.1 mL · 2.15 g  │ opus-4.7      ← getting warm
-🌲🥀🥀💀🥀  28.0 Wh · 42.0 mL · 5.60 g  │ opus-4.7      ← bad
-💀💀💀💀💀  87.4 Wh · 131  mL · 17.5 g ⚠ │ opus-4.7      ← what have you done
+🔋 1.7 min LED       💧 4.3 ms shower   🚗 0.2 m driving    │ opus-4.7   ← one turn in
+🔋 2.8 min laptop    💧 34 ms shower    🚗 1.8 m driving    │ opus-4.7   ← few turns in
+🔋 64% phone         💧 173 ms shower   🚗 9.2 m driving    │ opus-4.7   ← + heavy reasoning
+🔋 2.9 phone charges 💧 791 ms shower   🚗 42 m driving     │ opus-4.7   ← binge session
 ```
+
+Every conversion is **literal arithmetic from a published reference value**. No metaphors, no fudge factors — just dimensional analysis you can sanity-check.
 
 ## Why
 
 LLM calls have real environmental costs, but they're invisible while you work. A single Opus turn with extended thinking can use as much energy as running your laptop for several minutes. A normal Haiku call uses ~15× less. **You can't change what you can't see.**
 
-`claude-eco` makes it ambient. The statusline is always there, the forest is always dying a little, and you start to notice when you're being wasteful.
+`claude-eco` makes it ambient. The statusline is always there, the numbers always advance, and you start to notice when you're being wasteful.
 
 ## Install
 
@@ -43,7 +44,7 @@ Then add this to `~/.claude/settings.json`:
 }
 ```
 
-Restart Claude Code. The forest appears.
+Restart Claude Code.
 
 ## How it works
 
@@ -68,10 +69,22 @@ Carbon (g)  = Energy(Wh) × 200 gCO₂e/kWh / 1000
 ```
 
 Defaults assume:
-- **1 pJ/FLOP** effective (H100/B200-class hardware at realistic ~30% inference utilization)
+- **1 pJ/FLOP** effective (H100/B200-class hardware at ~30% inference utilization)
 - **PUE 1.15** (good hyperscale datacenter)
 - **1.5 mL/Wh** combined direct (cooling) + indirect (electricity generation) water
-- **200 gCO₂e/kWh** hourly-real-matched grid (not annual-matched marketing numbers)
+- **200 gCO₂e/kWh** hourly-real-matched grid
+
+### Real-world equivalences
+
+Each metric maps to a sourced reference value, then auto-scales unit as the session grows:
+
+| Metric | Reference | Scale steps |
+| ------ | --------- | ----------- |
+| **Energy (Wh)** | 10 W LED, 50 W laptop, 18 Wh phone, 1 kWh/day fridge | min LED → min laptop → % phone → phone charges → fridge-hours |
+| **Water (mL)** | 100 mL/sec shower (low-flow 6 L/min) | ms shower → sec shower → glasses → baths |
+| **Carbon (g)** | 250 g CO₂e/km (US average gasoline car, EPA 2024) | m driving → km driving → bites of beef |
+
+Worked example: at 18 Wh cumulative, the energy line shows `1.0 phone charges` because 18 / 18 = 1. At 100 mL water, the water line shows `1.0 sec shower` because 100 / 100 = 1. There's no model behind these numbers — just division.
 
 ### Active parameter estimates
 
@@ -99,24 +112,14 @@ These numbers are **order-of-magnitude estimates**. The biggest sources of varia
 
 Sanity-check: against Google's published Gemini disclosure (April 2025, ~0.24 Wh per median prompt), this estimator predicts within ±20%.
 
-## Forest stages
-
-| Cumulative session energy | Forest               |
-| ------------------------- | -------------------- |
-| 0–1 Wh                    | 🌳🌳🌳🌳🌳            |
-| 1–5 Wh                    | 🌳🌳🌳🌿🌿            |
-| 5–15 Wh                   | 🌳🌿🥀🥀🌿            |
-| 15–40 Wh                  | 🌲🥀🥀💀🥀            |
-| 40+ Wh                    | 💀💀💀💀💀 ⚠         |
-
-Resets every new Claude Code session.
+The **equivalences themselves** have no extra uncertainty beyond the underlying numbers — they're just unit conversions.
 
 ## Programmatic API
 
 `claude-eco` also ships as a library:
 
 ```ts
-import { estimateCall } from 'claude-eco';
+import { estimateCall, energyEquivalence, waterEquivalence, carbonEquivalence } from 'claude-eco';
 
 const e = estimateCall({
   modelId: 'claude-opus-4-7',
@@ -126,6 +129,9 @@ const e = estimateCall({
 });
 
 console.log(e); // { wh, mL, gCO2e, totalTokens, modelDisplay }
+console.log(energyEquivalence(e.wh).label);  // e.g. "12 min LED"
+console.log(waterEquivalence(e.mL).label);   // e.g. "27 ms shower"
+console.log(carbonEquivalence(e.gCO2e).label); // e.g. "1.4 m driving"
 ```
 
 ## License
