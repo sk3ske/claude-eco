@@ -1,0 +1,44 @@
+{
+  "name": "claude-eco",
+  "version": "0.1.0",
+  "description": "Environmental-impact statusline for Claude Code: watch your forest die as you burn through tokens 🌳→💀",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "statusline",
+    "energy",
+    "carbon",
+    "sustainability",
+    "llm"
+  ],
+  "license": "MIT",
+  "author": "sk3ske",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sk3ske/claude-eco.git"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "claude-eco-hook": "bin/claude-eco-hook",
+    "claude-eco-statusline": "bin/claude-eco-statusline"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
